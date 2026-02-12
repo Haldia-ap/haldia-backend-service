@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: haldia_backend_mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: haldia_backend_user
+      MONGO_INITDB_ROOT_PASSWORD: Password@4321
+      MONGO_INITDB_DATABASE: haldia_backend
+    ports:
+      - "9009:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./db-init-scripts:/docker-entrypoint-initdb.d/
+    command: ["mongod", "--auth"]
+    networks:
+      - haldia_network
+
+  redis:
+    image: redis:8.0.2
+    container_name: haldia_backend_redis
+    restart: always
+    ports:
+      - "9999:6379"
+    volumes:
+      - redis_data:/data
+    command: [ "redis-server", "--appendonly", "yes" ]
+    networks:
+      - haldia_network
+
+volumes:
+  mongodb_data: {}
+  redis_data:
+    driver: local
+
+networks:
+  haldia_network:
+    driver: bridge

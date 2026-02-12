@@ -1,0 +1,62 @@
+version: "3.9"
+
+# Environment variables for ECR configuration
+# AWS_ACCOUNT_ID=209258198235
+# AWS_REGION=ap-south-1
+
+services:
+  core:
+    # For local development - uncomment build section
+    # build:
+    #   context: .
+    #   dockerfile: services/core/docker/Dockerfile
+    # For production - use ECR image
+    image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/projects/haldia-backend-service/core:latest
+    container_name: core-service
+    ports:
+      - "9010:9010"
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+      - DB_URL=103.174.102.93
+    restart: always
+    networks:
+      - backend-net
+      - haldia_network
+    volumes:
+      - ./services/docker/logs:/app/logs
+
+  # Future services can be added here following the same pattern:
+  # service-name:
+  #   image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/projects/haldia-backend-service/service-name:latest
+  #   container_name: service-name
+  #   ports:
+  #     - "PORT:PORT"
+  #   environment:
+  #     - JAVA_OPTS=-Xms512m -Xmx1024m
+  #     - DB_URL=172.31.20.145
+  #   restart: always
+  #   networks:
+  #     - backend-net
+  #     - haldia_network
+  #   volumes:
+  #     - ./services/docker/logs:/app/logs
+
+networks:
+  backend-net:
+    driver: bridge
+  haldia_network:
+    external: true
+
+# Docker Compose Override Example
+# This file can be used to override specific service configurations
+# Create docker-compose.override.yml for local development overrides
+# Example override content:
+# version: "3.9"
+# services:
+#   core:
+#     build:
+#       context: .
+#       dockerfile: services/docker/core-service.Dockerfile
+#     environment:
+#       - JAVA_OPTS=-Xms256m -Xmx512m
+#       - SPRING_PROFILES_ACTIVE=dev
